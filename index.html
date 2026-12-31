@@ -68,11 +68,20 @@ main.wrap{padding-top:28px;padding-bottom:56px}
 .more{position:absolute;right:0;bottom:52px;z-index:5;background:var(--ink);color:#0b0b0d;border-radius:14px;padding:6px;display:grid;min-width:150px;box-shadow:0 10px 30px #000a}
 .more button,.more a{min-height:44px;padding:0 14px;border-radius:9px;background:none;color:inherit;text-align:left;text-decoration:none;display:flex;align-items:center;font-weight:500}.more button:hover,.more a:hover{background:#dedee3}
 .big .tx strong{font-size:24px}.big .tx p{font-size:17px}
+.more button[aria-pressed=true]{background:var(--mint)}
+.ctl [data-a=max] span,.ctl [data-a=max] svg+svg{display:none}
+.tile.max{position:fixed!important;inset:0;z-index:50;background:#000;flex-direction:column!important;gap:0!important;align-items:stretch!important}
+.tile.max .scr{flex:1 1 0;width:100%!important;aspect-ratio:auto;border-radius:0;outline:0!important;background-size:contain;background-repeat:no-repeat;background-color:#000}
+.tile.max .cap{flex:none!important;padding:8px 16px calc(8px + env(safe-area-inset-bottom))!important;align-items:center;background:#0b0b0d}
+.tile.max .ctl [data-a=max]{width:auto;display:flex;gap:8px;align-items:center;padding:0 18px;background:var(--ink);color:#0b0b0d;font-weight:700}
+.tile.max .ctl [data-a=max] span{display:inline}.tile.max .ctl [data-a=max] svg{display:none}.tile.max .ctl [data-a=max] svg+svg{display:block}
+.tile.max .more{bottom:70px;right:12px}.tile.max .more [data-a=big]{display:none}body.lock{overflow:hidden}
+@media(max-height:480px){.tile.max .nx{display:none}.tile.max .cap{padding-top:2px!important;padding-bottom:2px!important}}
 .offline .scr{display:none}.offline .tile{background:var(--panel);border-radius:14px;padding:4px 14px 12px}.offline .yt{font-weight:700;min-height:44px;display:grid;place-items:center}
 #wall:fullscreen{background:var(--bg);overflow:auto;padding:12px}#wall:fullscreen .hidefs{display:none}
 @media(max-width:1000px){#grid{--c:2!important}}
-@media(max-width:600px){#grid{--c:1!important;gap:12px}.tile.big{grid-column:auto;grid-row:auto}#cols,#fs,#all,.ctl [data-a=big]{display:none!important}
-#grid:not(.offline) .tile:not(.on){flex-direction:row;gap:12px;align-items:center}.tile:not(.on) .scr{width:44%}.tile:not(.on) .cap{flex:1;padding:0}.tile:not(.on) .ctl button:not([data-a=more]){display:none}.tile:not(.on) .play i{width:44px;height:44px}.tile:not(.on) .play em{font-size:13px;padding:30px 8px 0}
+@media(max-width:600px){#grid{--c:1!important;gap:12px}.tile.big{grid-column:auto;grid-row:auto}#cols,#fs,#all,.more [data-a=big]{display:none!important}
+#grid:not(.offline) .tile:not(.on){flex-direction:row;gap:12px;align-items:center}.tile:not(.on) .scr{width:44%}.tile:not(.on) .cap{flex:1;padding:0}.tile:not(.on):not(.max) .ctl button[data-a=snd]{display:none}.tile:not(.on) .play i{width:44px;height:44px}.tile:not(.on) .play em{font-size:13px;padding:30px 8px 0}
 .tile.on .tx p{font-size:16px}}
 </style>
 <section id="wall">
@@ -150,7 +159,7 @@ const V=[
 {k:'tyn',n:'桃園',ids:['zPhqwstPvJU'],src:'中視新聞',tv:'中視新聞台（154）、中視菁采台（153）、中天娛樂台（39）',end:'24:30',a:'19:00 高爾宣 OSN|19:20 蕭景鴻|19:40 玖壹壹|20:10 蕭煌奇|20:40 U:NUS|21:10 鳳小岳＆壓克力柿子|21:40 楊乃文|22:10 蘇慧倫|22:40 安心亞|23:00 八三夭|24:00 煙火|24:05 GX 鼓鼓呂思緯＆蕭秉治'},
 {k:'hsc',n:'新竹',ids:['0ha4RoP9cfY','qi_4frDdrHA'],src:'新竹縣政府、東森新聞',tv:'東森戲劇台（40）、民視第一台（151）',end:'24:30',a:'19:00 香蕉哥哥|19:30 L!ght Girls|20:03 黃宇寒|20:20 呂士軒|20:50 郭家瑋|21:20 王齊麟|21:50 鼓鼓呂思緯|22:20 南珉貞|22:50 陳華|23:20 蕭煌奇|24:00 煙火|24:05 Ozone'},
 {k:'txg',go:1140,n:'台中水湳',ids:['ARreFcj_WFk'],src:'三立新聞網',tv:'三立都會台（30）、台視、TBC 台中資訊台、高點綜合台',end:'25:00',a:'18:00 DJ Double K（直播 19:00 起）|19:00 理想混蛋|~19:35 蔡亞露|19:55 TRASH|20:25 公館青少年|20:50 冰球樂團|~21:15 陳忻玥|~21:40 粗大 Band|22:10 ARKis|22:30 孫淑媚|22:50 幻藍小熊|23:15 周湯豪|24:00 煙火 180 秒|24:05 美秀集團'},
-{k:'lih',go:1260,n:'台中麗寶',ids:['reytmFj6WWA'],src:'三立新聞網',tv:'華視（21:00 起）、三立台灣台（29，22:00 起）',end:'25:00',a:'20:50 Breaking Bad Crew 開場|21:00 F.F.O|~21:35 帕拉斯|~22:00 理想混蛋|~22:35 冰球樂團|~23:00 Karencici|~23:25 孫淑媚|24:00 煙火 300 秒|~24:05 公館青少年|~24:30 怕胖團'},
+{k:'lih',go:1260,n:'台中麗寶',ids:['reytmFj6WWA'],src:'三立新聞網',tv:'華視（21:00 起）、三立台灣台（29，22:00 起）',end:'25:00',a:'21:00 F.F.O（Breaking Bad Crew 開場）|~21:35 帕拉斯|~22:00 理想混蛋|~22:35 冰球樂團|~23:00 Karencici|~23:25 孫淑媚|24:00 煙火 300 秒|~24:05 公館青少年|~24:30 怕胖團'},
 {k:'chw',n:'彰化田中',ids:['gPkW6v9b_Uk'],src:'東森新聞',tv:'未查到',end:'24:30',a:'19:00 開場與致詞|19:20 羅時豐、陳芳語、吳汶芳等輪番演出（順序未公布）|23:50 倒數、煙火、抽獎'},
 {k:'yln',n:'雲林斗六',ch:'UCJkkk_rzYQ_iKbzVP8y4kbQ',ids:[],src:'雲林縣政府頻道（跨年直播頁尚未開）',tv:'未查到',end:'24:40',a:'19:00 在地團隊與冠亞軍歌手|20:00 蕭秉治|~20:30 小男孩樂團|~21:00 阿跨面|~21:30 BK|22:00 卓文萱|~22:30 李子森|~23:00 李千娜|~23:25 陳勢安|24:00 煙火 210 秒|24:10 理想混蛋'},
 {k:'cyi',n:'嘉義市',ids:['K40ILwr9-yk'],src:'嘉義+1 We Chiayi',tv:'AMC 電影台（69）、MOD 619',end:'24:30',a:'18:00 ANGIE 安吉|~18:30 ACE|~19:00 BK&Vigoz|~19:35 Saturnday|~20:00 心動家族|~20:20 禾羽 Kimi|~20:40 Ray 黃霆睿|~21:00 胡恂舞|~21:35 白安|~22:00 張文綺|~22:30 羅時豐|~23:00 香蕉哥哥|~23:15 梁文音|~23:35 9m88|24:00 倒數|~24:05 U:NUS'},
@@ -178,30 +187,38 @@ const vid=v=>custom[v.k]||v.ids[(alt[v.k]||0)%(v.ids.length||1)];
 const watch=v=>vid(v)?'https://www.youtube.com/watch?v='+vid(v):'https://www.youtube.com/channel/'+v.ch+'/streams';
 // ---- 直播牆 ----
 $('#grid').classList.toggle('offline',!CAN);
-const I={snd:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12"/>',big:'<path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6"/>',more:'<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.5"/>'},ic=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
-$('#grid').innerHTML=V.map(v=>`<article class="tile" data-k="${v.k}"><div class="scr"></div><div class="cap"><div class="tx"><strong>${v.n}</strong><p class="now"></p><p class="nx"></p></div>${CAN?`<div class="ctl"><button data-a="snd" aria-pressed="false" aria-label="${v.n}聲音" title="聲音">${ic('snd')}</button><button data-a="big" aria-pressed="false" aria-label="放大${v.n}" title="放大">${ic('big')}</button><button data-a="more" aria-expanded="false" aria-label="${v.n}更多選項" title="更多">${ic('more')}</button></div>`:'<a class="yt" target="_blank" rel="noopener">開 YouTube</a>'}</div>${CAN?`<div class="more" hidden><button data-a="re">重新載入</button>${v.ids.length>1?'<button data-a="alt">換備援直播</button>':''}<button data-a="url">換連結</button><a target="_blank" rel="noopener">在 YouTube 開啟</a></div>`:''}</article>`).join('');
+const I={snd:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12"/>',big:'<path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6"/>',min:'<path d="M10 4v6H4M14 20v-6h6M10 10L4 4M14 14l6 6"/>',more:'<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.5"/>'},ic=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
+$('#grid').innerHTML=V.map(v=>`<article class="tile" data-k="${v.k}"><div class="scr"></div><div class="cap"><div class="tx"><strong>${v.n}</strong><p class="now"></p><p class="nx"></p></div>${CAN?`<div class="ctl"><button data-a="snd" aria-pressed="false" aria-label="${v.n}聲音" title="聲音">${ic('snd')}</button><button data-a="max" aria-pressed="false" aria-label="${v.n}放到最大" title="放到最大">${ic('big')}${ic('min')}<span>還原</span></button><button data-a="more" aria-expanded="false" aria-label="${v.n}更多選項" title="更多">${ic('more')}</button></div>`:'<a class="yt" target="_blank" rel="noopener">開 YouTube</a>'}</div>${CAN?`<div class="more" hidden><button data-a="big" aria-pressed="false">在牆上放大</button><button data-a="re">重新載入</button>${v.ids.length>1?'<button data-a="alt">換備援直播</button>':''}<button data-a="url">換連結</button><a target="_blank" rel="noopener">在 YouTube 開啟</a></div>`:''}</article>`).join('');
 const tile=k=>$(`.tile[data-k=${k}]`),V_=k=>V.find(v=>v.k==k);
 const cmd=(k,f)=>tile(k).querySelector('iframe')?.contentWindow.postMessage(JSON.stringify({event:'command',func:f,args:[]}),'*');
 function cover(v){const s=tile(v.k).querySelector('.scr'),id=vid(v);s.style.backgroundImage=CAN&&id?`url(https://i.ytimg.com/vi/${id}/hqdefault.jpg)`:'';
  s.innerHTML=CAN?`<button class="play" data-a="play" aria-label="播放${v.n}"><b></b>${id?'<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg></i>':'<em>跨年直播頁還沒開<br>開播後按這裡貼連結</em>'}</button>`:'';tile(v.k).classList.remove('on');tile(v.k).querySelector('a').href=watch(v)}
-function ask(v){edit=v;$('#dt').textContent='更換'+v.n+'的直播';$('#url').value='';$('#de').textContent='';$('#dlg').showModal()}
+function ask(v){edit=v;$('#dt').textContent='更換'+v.n+'的直播';$('#url').value='';$('#de').textContent='';if(max)setMax(null);$('#dlg').showModal()}
 function play(v){const id=vid(v);if(!id)return ask(v);on[v.k]=1;tile(v.k).classList.add('on');const q=`autoplay=1&mute=${loud==v.k?0:1}&playsinline=1&enablejsapi=1&rel=0&origin=${encodeURIComponent(location.origin)}`;
  const f=document.createElement('iframe');f.src='https://www.youtube.com/embed/'+id+'?'+q;f.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';f.title=v.n+'直播';
  tile(v.k).querySelector('.scr').replaceChildren(f);tile(v.k).querySelector('a').href=watch(v)}
 function sound(k){if(k&&!vid(V_(k)))return ask(V_(k));if(loud&&loud!=k)cmd(loud,'mute');loud=k;if(k){on[k]?cmd(k,'unMute'):play(V_(k))}marks()}
+let max=null;
+function setMax(k,native=true){if(max==k)k=null;const old=max&&tile(max);max=k;
+ if(old){old.classList.remove('max');if(document.fullscreenElement==old)document.exitFullscreen().catch(()=>{})}
+ $$('[data-a=max]').forEach(b=>{const m=b.closest('.tile').dataset.k==k;b.setAttribute('aria-pressed',m);b.title=m?'還原':'放到最大';b.setAttribute('aria-label',V_(b.closest('.tile').dataset.k).n+(m?'還原':'放到最大'))});
+ document.body.classList.toggle('lock',!!k);
+ if(k){const t=tile(k);t.classList.add('max');if(!on[k]&&vid(V_(k)))play(V_(k));if(native)t.requestFullscreen?.().catch(()=>{})}else old?.scrollIntoView({block:'nearest'})}
+document.addEventListener('fullscreenchange',()=>{if(max&&document.fullscreenElement!=tile(max)&&fsTile)setMax(null);fsTile=!!max&&document.fullscreenElement==tile(max)});let fsTile=false;
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&max&&!$('#dlg').open)setMax(null)});
 function marks(){for(const v of V){const t=tile(v.k);t.classList.toggle('loud',loud==v.k);t.classList.toggle('big',big==v.k);t.querySelector('[data-a=snd]')?.setAttribute('aria-pressed',loud==v.k);t.querySelector('[data-a=big]')?.setAttribute('aria-pressed',big==v.k)}
  $('#grid').style.setProperty('--c',cols);$$('#cols button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c==cols));$('#auto').setAttribute('aria-pressed',auto)}
 V.forEach(cover);
 $('#grid').onclick=e=>{const b=e.target.closest('button');if(!b)return;const mo=b.closest('.tile').querySelector('.more'),sh=mo.hidden;closeMore();if(b.dataset.a=='more'){mo.hidden=!sh;b.setAttribute('aria-expanded',sh);return}const v=V_(b.closest('.tile').dataset.k),a=b.dataset.a;
  if(a=='play')play(v);if(a=='re')play(v);if(a=='snd')sound(loud==v.k?null:v.k);
- if(a=='big'){big=big==v.k?null:v.k;marks()}
+ if(a=='max')setMax(v.k);if(a=='big'){big=big==v.k?null:v.k;marks()}
  if(a=='alt'){delete custom[v.k];save('custom',custom);alt[v.k]=(alt[v.k]||0)+1;play(v)}
  if(a=='url')ask(v)};
 $('#df').onsubmit=e=>{e.preventDefault();const m=$('#url').value.trim().match(/(?:v=|youtu\.be\/|live\/|embed\/|^)([\w-]{11})(?![\w-])/);if(!m){$('#de').textContent='看不出影片代碼，請貼單支影片或直播的連結。';return}custom[edit.k]=m[1];save('custom',custom);$('#dlg').close();play(edit)};
 $('#dr').onclick=()=>{delete custom[edit.k];save('custom',custom);$('#dlg').close();vid(edit)&&on[edit.k]?play(edit):(delete on[edit.k],cover(edit));paint()};$('#dc').onclick=()=>$('#dlg').close();
 let queue=[];
 $('#all').onclick=()=>{queue.forEach(clearTimeout);queue=V.filter(v=>!on[v.k]&&vid(v)).map((v,i)=>setTimeout(()=>play(v),i*500))};
-$('#stop').onclick=()=>{queue.forEach(clearTimeout);V.forEach(v=>{delete on[v.k];cover(v)});loud=null;big=null;auto=false;marks();paint()};
+$('#stop').onclick=()=>{queue.forEach(clearTimeout);if(max)setMax(null);V.forEach(v=>{delete on[v.k];cover(v)});loud=null;big=null;auto=false;marks();paint()};
 $('#cols').onclick=e=>{if(e.target.dataset.c){cols=+e.target.dataset.c;save('cols',cols);marks()}};
 $('#auto').onclick=()=>{auto=!auto;lastAuto=null;marks();paint()};
 $('#fs').onclick=()=>$('#wall').requestFullscreen?.().catch(()=>{});
@@ -229,12 +246,12 @@ $('#tv').innerHTML=V.map(v=>`<tr><td>${v.n}</td><td>${hm(v.l[0].s)} 至 ${hm(v.e
 // ---- 更新 ----
 let sig='';
 function paint(){const t=now();
- for(const v of V){const e=tile(v.k),c=cur(v,t),n=nxt(v,t);e.querySelector('.now').textContent=c?c.n:t>=v.e?'已結束':v.l[0].t+' 開始';e.querySelector('.nx').textContent=n&&t>=v.l[0].s?'接著 '+n.t+' '+n.n:n?'開場 '+n.n:'';e.classList.toggle('pick',!!c&&picks.has(c.id));const p=e.querySelector('.play b');if(p){p.textContent=c?'演出中':t>=v.e?'已結束':v.l[0].t;p.classList.toggle('live',!!c)}}
+ for(const v of V){const e=tile(v.k),st=v.go??v.l[0].s,c=t<st?null:cur(v,t),n=t<st?v.l.find(x=>x.s>=st):nxt(v,t);e.querySelector('.now').textContent=c?c.n:t>=v.e?'已結束':hm(st)+' 開播';e.querySelector('.nx').textContent=n&&t>=st?'接著 '+n.t+' '+n.n:n?n.n.startsWith('開場')?n.n:'開場 '+n.n:'';e.classList.toggle('pick',!!c&&picks.has(c.id));const p=e.querySelector('.play b');if(p){p.textContent=c?'演出中':t>=v.e?'已結束':hm(st);p.classList.toggle('live',!!c)}}
  $$('.act').forEach(b=>{const x=A.find(y=>y.id==b.dataset.id);b.classList.toggle('on',picks.has(x.id));b.setAttribute('aria-pressed',picks.has(x.id));b.classList.toggle('past',x.e<=t)});
  const ln=$('#line');if(ln){ln.hidden=t<S||t>1510;ln.style.left=pos(t)}
  mine(t);const l=list(),c=l.filter(x=>x.s<=t&&t<x.e).pop(),n=l.find(x=>x.s>t);
  $('#next').innerHTML=l.filter(x=>x.e>t).slice(0,8).map(x=>`<button data-go="${x.v.k}" class="${x.s<=t?'on':''}"><time>${x.s<=t?'現在':x.t}</time><b>${esc(x.n)}</b><span>${x.v.n}</span></button>`).join('')||'<p class="soft">「我想看」沒有接下來的演出，去節目表點幾組。</p>';
- if(auto&&c&&c.id!=lastAuto){lastAuto=c.id;if(vid(c.v)){big=c.v.k;sound(c.v.k)}}
+ if(auto&&c&&c.id!=lastAuto){lastAuto=c.id;if(vid(c.v)){const m=!!max&&max!=c.v.k;big=c.v.k;sound(c.v.k);if(m){setMax(null);setMax(c.v.k,false)}}}
  $('#tl').textContent=hm(t);if(sim==null)$('#t').value=Math.min(1500,Math.max(1050,t))}
 const burst=(x,y,R,a,b,n,d)=>{let o='';for(let i=0;i<n;i++){const t=2*Math.PI*i/n,k=i%2?1:.82,p=q=>[x+Math.cos(t)*R*q*k,y+Math.sin(t)*R*q*k].map(Math.round),[c,e]=p(.35),[f,g]=p(.85),[h,j]=p(1);o+=`<path d="M${c} ${e}L${f} ${g}" stroke="${i%2?a:b}" stroke-width="${Math.max(3,R/22)}"/><circle cx="${h}" cy="${j}" r="${Math.max(3,R/24)}" fill="${i%2?b:a}"/>`}return`<g fill="none" stroke-linecap="round" style="animation-delay:${d}s">${o}</g>`};
 $('#sky').innerHTML=burst(860,110,120,'#ffd166','#ff8f6b',24,.1)+burst(1060,60,60,'#9be3c8','#fafafa',16,.4)+burst(690,40,46,'#b79cff','#fafafa',14,.6)+burst(1440,30,90,'#7db4ff','#9be3c8',20,.3);
