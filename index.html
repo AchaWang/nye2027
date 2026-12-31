@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2027 跨年直播牆</title>
+<meta name="claude:search" content="2027 台灣跨年晚會多視窗直播牆與節目表。同時看 16 場跨年轉播，顯示每場現在與下一組演出，標記想看的藝人、檢查撞場並自動跟播。深酒紅底、珊瑚色重點的深色介面。">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#240a18;--panel:#3a1227;--line:#5e2a43;--ink:#fff1ea;--soft:#dcb3b8;--hot:#ff7452;--mint:#9be3c8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel);cursor:pointer}
+button:hover{border-color:var(--hot)}
+button[aria-pressed=true],button[aria-selected=true]{background:var(--hot);border-color:var(--hot);color:#240a18;font-weight:700}
+:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+a{color:var(--mint)}h1,h2,p{margin:0}h2{font-size:24px;line-height:1.2}
+.wrap{padding:0 16px;max-width:1800px;margin:auto}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.soft{color:var(--soft);font-size:14px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:#c62f3e;padding:16px 0}
+header .wrap{display:flex;flex-wrap:wrap;gap:8px 32px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.05;font-weight:900}
+#count{font-size:clamp(22px,3vw,34px);font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}
+nav{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 0}
+nav .row{flex-wrap:nowrap;overflow-x:auto}nav button{flex:none}
+main{padding:16px 0 56px}
+</style>
+<header><div class="wrap"><div><h1>2027 跨年直播牆</h1><p>16 場同時看，知道現在誰在唱</p></div><div><p id="clock"></p><p id="count"></p></div></div></header>
+<nav><div class="wrap row" role="tablist">
+<button role="tab" data-tab="wall">直播牆</button><button role="tab" data-tab="table">節目表</button><button role="tab" data-tab="mine">我想看</button><button role="tab" data-tab="info">轉播資訊</button>
+</div></nav>
+<main class="wrap">
+
+<style>
+#next{background:var(--panel);border-radius:10px;padding:12px 16px;margin-bottom:12px}
+.bar{margin-bottom:12px}
+#grid{display:grid;grid-template-columns:repeat(var(--c,4),minmax(0,1fr));gap:8px;grid-auto-flow:dense}
+.tile{background:var(--panel);border-radius:8px;overflow:hidden;display:flex;flex-direction:column;border:2px solid transparent}
+.tile.loud{border-color:var(--hot)}.tile.big{grid-column:span 2;grid-row:span 2;order:-1}
+.scr{position:relative;aspect-ratio:16/9;background:#4c1a30 center/cover;flex:none}
+.scr iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.play{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0;background:rgba(36,10,24,.62);text-align:left;padding:12px;display:flex;flex-direction:column;justify-content:end;align-items:start}
+.play b{font-size:20px;line-height:1.25}.play span{font-size:14px}
+.cap{padding:8px 10px;flex:1}.cap b{color:var(--hot)}.cap p{font-size:14px;line-height:1.45}
+.ctl{display:flex;flex-wrap:wrap;gap:4px;padding:0 8px 8px}.ctl button,.ctl a{min-height:44px;padding:0 9px;font-size:13px;display:grid;place-items:center;border:1px solid var(--line);border-radius:8px;background:none;color:var(--ink);text-decoration:none}
+.ctl button[aria-pressed=true]{background:var(--hot);color:#240a18}
+.offline .scr{display:none}.offline .cap{font-size:18px}
+#wall:fullscreen{background:var(--bg);overflow:auto;padding:8px}#wall:fullscreen .hidefs{display:none}
+@media(max-width:900px){#grid{--c:2!important}}
+@media(max-width:520px){#grid{--c:1!important}.tile.big{grid-column:auto;grid-row:auto}}
+</style>
+<section id="wall">
+<div id="next" class="hidefs"></div>
+<p id="mode" class="soft hidefs" style="margin-bottom:12px"></p>
+<div class="row bar hidefs" id="tools">
+<button id="all">全部靜音播放</button><button id="stop">全部停止</button><button id="auto" aria-pressed="false">自動跟播我想看</button>
+<span class="row" id="cols"><button data-c="2">2 欄</button><button data-c="3">3 欄</button><button data-c="4">4 欄</button></span><button id="fs">全螢幕</button></div>
+<div id="grid"></div>
+</section>
+
+<style>
+#tt{overflow-x:auto;margin-top:12px;border:1px solid var(--line);border-radius:8px;position:relative}
+#ttin{position:relative;width:calc(96px + 460 * var(--m));--m:3.4px}
+.hrs{height:32px;position:relative}.hrs span{position:absolute;top:4px;font-size:14px;color:var(--soft)}
+.r{position:relative;height:60px;border-top:1px solid var(--line)}
+.r>strong{position:sticky;left:0;z-index:3;display:flex;align-items:center;width:92px;height:59px;padding:0 8px;background:var(--panel);font-size:14px;line-height:1.25}
+.act{position:absolute;top:4px;height:51px;min-height:0;padding:2px 6px;border-radius:4px;overflow:hidden;font-size:13px;line-height:1.25;text-align:left;background:#5a1c39;border:1px solid var(--bg)}
+.act.on{background:var(--mint)!important;color:#240a18}.act.past{opacity:.45}.act{white-space:nowrap;text-overflow:ellipsis}.act small{display:block;font-size:13px;opacity:.8}
+#line{position:absolute;top:0;bottom:0;width:2px;background:var(--hot);z-index:2;pointer-events:none}
+#q{min-height:44px;font-size:16px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:0 12px;width:min(320px,100%)}
+</style>
+<section id="table" hidden>
+<div class="row"><h2>點一下演出，加入「我想看」</h2><input id="q" type="search" placeholder="搜尋藝人或城市" aria-label="搜尋藝人或城市"><button id="tonow">跳到現在</button></div>
+<p class="soft">「約」代表官方只公布順序，時間依網友整理表與前後場次推估，可能差 10 至 20 分鐘。</p>
+<div id="tt"><div id="ttin"></div></div>
+</section>
+
+<style>
+#plan{list-style:none;padding:0;margin:16px 0;display:grid;gap:8px;max-width:900px}
+#plan li{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:4px 12px;align-items:center;background:var(--panel);border-radius:8px;padding:10px 14px}
+#plan time{font-size:20px;font-weight:900}#plan b{font-size:18px}#plan .now{background:var(--hot);color:#240a18}#plan .now .soft{color:#240a18}#plan .now button{color:var(--ink)}
+.clash{grid-column:1/-1;border-top:1px solid var(--line);padding-top:8px;font-size:15px}
+</style>
+<section id="mine" hidden>
+<div class="row"><h2 id="mhead"></h2><button id="reset">還原成圖上標紅的</button><button id="clear">全部清空</button></div>
+<p class="soft">撞場時會列出同一組藝人今晚的其他場次，按一下就換過去。</p>
+<ol id="plan"></ol>
+</section>
+
+<style>
+table{border-collapse:collapse;width:100%;margin-top:12px;font-size:15px}th,td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid var(--line)}th{color:var(--soft);font-weight:500}
+.find{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px 32px;margin:12px 0 24px;padding:0;list-style:none}.find b{color:var(--hot)}
+@media(max-width:700px){thead{display:none}tr{display:grid;padding:12px 0;border-bottom:1px solid var(--line)}td{border:0;padding:2px 0}td:first-child{font-size:18px;font-weight:700}}
+</style>
+<section id="info" hidden>
+<h2>YouTube 幾乎全包，台東另有 Hami Video</h2>
+<ul class="find">
+<li><b>最早開播</b><br>台東 17:30，台南與嘉義 18:00，其他多半 19:00。</li>
+<li><b>同一頻道多場並行</b><br>東森新聞同時播新北、新竹、彰化田中與花蓮，要認明影片標題。</li>
+<li><b>有備援直播</b><br>台北、新竹、義大各有兩個直播來源，卡住時按「備援」。</li>
+<li><b>電視比網路晚</b><br>台南電視 18:30 才接，網路早 30 分鐘。</li>
+</ul>
+<table><thead><tr><th>場次</th><th>時間</th><th>網路直播</th><th>電視（頻道號以有線電視為主）</th></tr></thead><tbody id="tv"></tbody></table>
+<p class="soft" style="margin-top:16px">資料整理於 2026/12/31 下午，來源：TVBS、NOWnews、蘋果仁、瘋先生、商周與網友整理表。實際以主辦單位公告為準。</p>
+</section>
+
+<style>
+#sim{margin-top:24px;border-top:1px solid var(--line);padding-top:12px}#sim input{flex:1 1 200px;height:44px;accent-color:var(--hot)}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;width:min(480px,92vw)}dialog input{width:100%;min-height:44px;font-size:16px;margin:12px 0;padding:0 12px;background:var(--bg);border:1px solid var(--line);border-radius:8px}
+</style>
+<div id="sim" class="row"><label for="t">時間預覽 <b id="tl"></b></label><input id="t" type="range" min="1050" max="1500" step="5"><button id="live">回到現在</button></div>
+<dialog id="dlg"><form id="df"><h2 id="dt"></h2><input id="url" placeholder="貼上 YouTube 連結" aria-label="YouTube 連結"><p id="de" class="soft"></p><div class="row"><button>換成這個</button><button type="button" id="dr">用回預設</button><button type="button" id="dc">取消</button></div></form></dialog>
+</main>
+<script>
+{
+// ---- 資料：時間用 24+ 表示隔日；「~」= 推估 ----
+const V=[
+{k:'tpe',n:'台北',ids:['CxXm4gmvFmE','u50KS2eRr2M'],src:'臺北市政府、中視新聞',tv:'中視、中天綜合台（36）、MOD',end:'25:00',a:'19:00 八三夭|~19:35 5566|~20:05 THE phoenix|~20:15 Gummy B|~20:30 孫盛希|~20:50 小龍女|~21:05 麋先生|~21:50 FRESUKI|~22:00 戴愛玲|~23:00 YENA|~23:25 A-Lin|24:00 101 煙火 360 秒|~24:10 盧廣仲'},
+{k:'ntp',n:'新北淡水',ids:['TpoWVegk_-Q'],src:'東森新聞',tv:'東森綜合台（32）、寰宇綜合台（MOD）',end:'21:15',a:'19:10 八角塔男聲合唱團 x Fubon Angels|19:40 江美琪|20:10 貴賓致詞|20:27 跨河煙火 1314|20:45 范逸臣'},
+{k:'tyn',n:'桃園',ids:['zPhqwstPvJU'],src:'中視新聞',tv:'中視新聞台（154）、中視菁采台（153）、中天娛樂台（39）',end:'24:30',a:'19:00 高爾宣 OSN|19:20 蕭景鴻|19:40 玖壹壹|20:10 蕭煌奇|20:40 U:NUS|21:10 鳳小岳＆壓克力柿子|21:40 楊乃文|22:10 蘇慧倫|22:40 安心亞|23:00 八三夭|24:00 煙火|24:05 GX 鼓鼓呂思緯＆蕭秉治'},
+{k:'hsc',n:'新竹',ids:['0ha4RoP9cfY','qi_4frDdrHA'],src:'新竹縣政府、東森新聞',tv:'東森戲劇台（40）、民視第一台（151）',end:'24:30',a:'19:00 香蕉哥哥|19:30 L!ght Girls|20:03 黃宇寒|20:20 呂士軒|20:50 郭家瑋|21:20 王齊麟|21:50 鼓鼓呂思緯|22:20 南珉貞|22:50 陳華|23:20 蕭煌奇|24:00 煙火|24:05 Ozone'},
+{k:'txg',n:'台中水湳',ids:['ARreFcj_WFk'],src:'三立新聞網',tv:'三立都會台（30）、台視、TBC 台中資訊台、高點綜合台',end:'25:00',a:'18:00 DJ Double K|19:00 理想混蛋|~19:35 蔡亞露|19:55 TRASH|20:25 公館青少年|20:50 冰球樂團|~21:15 陳忻玥|~21:40 粗大 Band|22:10 ARKis|22:30 孫淑媚|22:50 幻藍小熊|23:15 周湯豪|24:00 煙火 180 秒|24:05 美秀集團'},
+{k:'lih',n:'台中麗寶',ids:['reytmFj6WWA'],src:'三立新聞網',tv:'華視（21:00 起）、三立台灣台（29，22:00 起）',end:'25:00',a:'21:00 F.F.O|~21:35 帕拉斯|~22:00 理想混蛋|~22:35 冰球樂團|~23:00 Karencici|~23:25 孫淑媚|24:00 煙火 300 秒|~24:05 公館青少年|~24:30 怕胖團'},
+{k:'chw',n:'彰化田中',ids:['gPkW6v9b_Uk'],src:'東森新聞',tv:'未查到',end:'24:30',a:'19:00 開場與致詞|19:20 羅時豐、陳芳語、吳汶芳等輪番演出（順序未公布）|23:50 倒數、煙火、抽獎'},
+{k:'yln',n:'雲林斗六',ch:'UCJkkk_rzYQ_iKbzVP8y4kbQ',ids:[],src:'雲林縣政府頻道（跨年直播頁尚未開）',tv:'未查到',end:'24:40',a:'19:00 在地團隊與冠亞軍歌手|20:00 蕭秉治|~20:30 小男孩樂團|~21:00 阿跨面|~21:30 BK|22:00 卓文萱|~22:30 李子森|~23:00 李千娜|~23:25 陳勢安|24:00 煙火 210 秒|24:10 理想混蛋'},
+{k:'cyi',n:'嘉義市',ids:['K40ILwr9-yk'],src:'嘉義+1 We Chiayi',tv:'AMC 電影台（69）、MOD 619',end:'24:30',a:'18:00 ANGIE 安吉|~18:30 ACE|~19:00 BK&Vigoz|~19:35 Saturnday|~20:00 心動家族|~20:20 禾羽 Kimi|~20:40 Ray 黃霆睿|~21:00 胡恂舞|~21:35 白安|~22:00 張文綺|~22:30 羅時豐|~23:00 香蕉哥哥|~23:15 梁文音|~23:35 9m88|24:00 倒數|~24:05 U:NUS'},
+{k:'tnn',n:'台南',ids:['sKKEEsO1cRU'],src:'TVBS NEWS',tv:'TVBS（56，18:30 起）、民視、民視台灣台',end:'24:30',a:'18:00 illu5ion 幻影舞團|~18:30 OA-IDS KIDS＋芃芃|~19:00 NEORA|~19:25 POP-CORN|~19:45 Dena|~20:00 陳華|~20:20 ARKis|~20:40 小宇宋念宇|~21:00 康康|~21:35 曾瑋中|~22:00 艾怡良|~22:30 大支|~22:45 Saturnday|~23:00 AcQUA 源少年|~23:15 申原昊|~23:30 邱鋒澤|~23:45 Solar 頌樂|24:00 煙火 180 秒|~24:05 玖壹壹'},
+{k:'khh',n:'高雄夢時代',ids:['QpAJGpK2OU0'],src:'壹電視 NEXT TV',tv:'年代 MUCH（38）、壹電視綜合台、MOD',end:'25:00',a:'18:55 OPEN 家族|~19:05 孫淑媚|~19:35 Ozone|~20:00 HUR+|~20:20 許富凱|~20:45 Wing Stars|~21:00 畢書盡|~21:35 閻奕格|~22:00 宇宙人|~22:35 FLOW|~23:05 TRASH|~23:35 FLOW＋TRASH 合體|24:00 亞灣煙火|~24:10 彭佳慧'},
+{k:'eda',n:'高雄義大',ids:['RIeUDy29hOM','nnx5s6DxuoE'],src:'民視新聞網、台視',tv:'未查到',end:'24:20',a:'23:52 無人機展演|24:00 煙火 999 秒'},
+{k:'pif',n:'屏東東港',ids:['ekDyQLcHpes'],src:'東港鎮公所',tv:'未查到',end:'24:20',a:'17:30 在地團體演出|19:05 開場煙火|19:15 晚會演出|20:45 無人機|21:00 晚會演出（後段）|24:00 新年煙火'},
+{k:'iln',n:'宜蘭市',ids:['ZedaDD-tmMY'],src:'宜蘭市公所',tv:'聯禾有線電視',end:'24:30',a:'19:00 晚會演出（順序未公布）|24:00 煙火 180 秒'},
+{k:'hun',n:'花蓮',ids:['nKZtpu-kq9U'],src:'東森新聞',tv:'東森超視（33）',end:'24:30',a:'19:00 ELL&S|~19:25 沒有才能|~19:50 洪佩瑜|~20:15 BARDI|~20:35 YAPPY|~20:55 阿卡西檔案局|~21:15 馬傑森|~21:30 阿布絲|~21:50 康士坦的變化球|22:10 巫啟賢|23:00 溫流 ONEW|24:00 煙火|24:05 5566'},
+{k:'ttt',n:'台東',ids:['tE_Ggfhwon0'],src:'臺東縣政府、Hami Video',tv:'Hami Video',end:'25:00',a:'17:30 徐佳瑩|18:40 彭佳慧|19:50 滅火器|21:00 蔡健雅|22:00 韋禮安|23:10 告五人|24:00 煙火 600 秒|24:10 圭賢|24:40 張惠春'}];
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const mm=s=>{const[h,m]=s.split(':');return h*60+ +m},pad=n=>String(n).padStart(2,'0'),hm=m=>pad(Math.floor(m/60)%24)+':'+pad(Math.floor(m)%60);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('nye27.'+k))??d}catch{return d}},save=(k,v)=>{try{localStorage.setItem('nye27.'+k,JSON.stringify(v))}catch{}};
+const A=[];
+for(const v of V){v.e=mm(v.end);const l=v.a.split('|').map(x=>{const g=x[0]=='~';if(g)x=x.slice(1);return{v,g,s:mm(x.slice(0,5)),n:x.slice(6)}});l.forEach((x,i)=>{x.e=l[i+1]?.s??v.e;x.id=v.k+'|'+x.n;x.t=(x.g?'約 ':'')+hm(x.s);A.push(x)});v.l=l}
+const RED=['tpe|八三夭','tpe|5566','tpe|孫盛希','tpe|A-Lin','khh|FLOW','tnn|申原昊','tnn|Solar 頌樂','txg|理想混蛋','cyi|胡恂舞','hun|洪佩瑜'];
+let picks=new Set(load('picks',RED)),custom=load('custom',{}),cols=load('cols',4),sim=null,loud=null,big=null,auto=false,lastAuto=null;
+const alt={},on={};let edit=null;
+const CAN=/^https?:$/.test(location.protocol)&&!/claude/i.test(location.hostname);
+const T0=Date.parse('2026-12-31T00:00:00+08:00');
+const real=()=>(Date.now()-T0)/6e4,now=()=>sim??real();
+const cur=(v,t)=>v.l.find(x=>x.s<=t&&t<x.e),nxt=(v,t)=>v.l.find(x=>x.s>t);
+const vid=v=>custom[v.k]||v.ids[(alt[v.k]||0)%(v.ids.length||1)];
+const watch=v=>vid(v)?'https://www.youtube.com/watch?v='+vid(v):'https://www.youtube.com/channel/'+v.ch+'/streams';
+// ---- 直播牆 ----
+$('#grid').classList.toggle('offline',!CAN);
+$('#grid').innerHTML=V.map(v=>`<article class="tile" data-k="${v.k}"><div class="scr"></div><div class="cap"><p><strong>${v.n}</strong> <span class="now"></span></p><p class="soft nx"></p></div><div class="ctl">${CAN?`<button data-a="snd" aria-pressed="false">聲音</button><button data-a="big" aria-pressed="false">放大</button><button data-a="re">重載</button>${v.ids.length>1?'<button data-a="alt">備援</button>':''}<button data-a="url">換連結</button>`:''}<a target="_blank" rel="noopener">YouTube</a></div></article>`).join('');
+const tile=k=>$(`.tile[data-k=${k}]`),V_=k=>V.find(v=>v.k==k);
+const cmd=(k,f)=>tile(k).querySelector('iframe')?.contentWindow.postMessage(JSON.stringify({event:'command',func:f,args:[]}),'*');
+function cover(v){const s=tile(v.k).querySelector('.scr'),id=vid(v);s.style.backgroundImage=CAN&&id?`url(https://i.ytimg.com/vi/${id}/hqdefault.jpg)`:'';
+ s.innerHTML=CAN?`<button class="play" data-a="play"><b>${v.n}</b><span>${id?'點一下播放':'縣府還沒開跨年直播頁，開播後按這裡貼連結'}</span></button>`:'';tile(v.k).querySelector('a').href=watch(v)}
+function ask(v){edit=v;$('#dt').textContent='更換'+v.n+'的直播';$('#url').value='';$('#de').textContent='';$('#dlg').showModal()}
+function play(v){const id=vid(v);if(!id)return ask(v);on[v.k]=1;const q=`autoplay=1&mute=${loud==v.k?0:1}&playsinline=1&enablejsapi=1&rel=0&origin=${encodeURIComponent(location.origin)}`;
+ const f=document.createElement('iframe');f.src='https://www.youtube.com/embed/'+id+'?'+q;f.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';f.title=v.n+'直播';
+ tile(v.k).querySelector('.scr').replaceChildren(f);tile(v.k).querySelector('a').href=watch(v)}
+function sound(k){if(k&&!vid(V_(k)))return ask(V_(k));if(loud&&loud!=k)cmd(loud,'mute');loud=k;if(k){on[k]?cmd(k,'unMute'):play(V_(k))}marks()}
+function marks(){for(const v of V){const t=tile(v.k);t.classList.toggle('loud',loud==v.k);t.classList.toggle('big',big==v.k);t.querySelector('[data-a=snd]')?.setAttribute('aria-pressed',loud==v.k);t.querySelector('[data-a=big]')?.setAttribute('aria-pressed',big==v.k)}
+ $('#grid').style.setProperty('--c',cols);$$('#cols button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c==cols));$('#auto').setAttribute('aria-pressed',auto)}
+V.forEach(cover);
+$('#grid').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=V_(b.closest('.tile').dataset.k),a=b.dataset.a;
+ if(a=='play')play(v);if(a=='re')play(v);if(a=='snd')sound(loud==v.k?null:v.k);
+ if(a=='big'){big=big==v.k?null:v.k;marks()}
+ if(a=='alt'){delete custom[v.k];save('custom',custom);alt[v.k]=(alt[v.k]||0)+1;play(v)}
+ if(a=='url')ask(v)};
+$('#df').onsubmit=e=>{e.preventDefault();const m=$('#url').value.trim().match(/(?:v=|youtu\.be\/|live\/|embed\/|^)([\w-]{11})(?![\w-])/);if(!m){$('#de').textContent='看不出影片代碼，請貼單支影片或直播的連結。';return}custom[edit.k]=m[1];save('custom',custom);$('#dlg').close();play(edit)};
+$('#dr').onclick=()=>{delete custom[edit.k];save('custom',custom);$('#dlg').close();vid(edit)&&on[edit.k]?play(edit):(delete on[edit.k],cover(edit));paint()};$('#dc').onclick=()=>$('#dlg').close();
+let queue=[];
+$('#all').onclick=()=>{queue.forEach(clearTimeout);queue=V.filter(v=>!on[v.k]&&vid(v)).map((v,i)=>setTimeout(()=>play(v),i*500))};
+$('#stop').onclick=()=>{queue.forEach(clearTimeout);V.forEach(v=>{delete on[v.k];cover(v)});loud=null;auto=false;marks();paint()};
+$('#cols').onclick=e=>{if(e.target.dataset.c){cols=+e.target.dataset.c;save('cols',cols);marks()}};
+$('#auto').onclick=()=>{auto=!auto;lastAuto=null;marks();paint()};
+$('#fs').onclick=()=>$('#wall').requestFullscreen?.().catch(()=>{});
+if(!CAN){$('#tools').hidden=true;$('#mode').textContent=location.protocol=='file:'?'YouTube 不允許直接開檔播放。請用「start-wall.bat」啟動，就能在格子裡看直播。':'這個版本看節目與跳轉 YouTube；要在格子裡同時播放，請在電腦開啟附的檔案。'}
+// ---- 節目表 ----
+const S=1050,pos=t=>`calc(96px + ${t-S} * var(--m))`;
+function table(){const q=$('#q').value.trim().toLowerCase(),hs=[];for(let h=18;h<=25;h++)hs.push(`<span style="left:${pos(h*60)}">${hm(h*60)}</span>`);
+ $('#ttin').innerHTML=`<div class="hrs">${hs.join('')}</div>`+V.filter(v=>!q||v.n.includes(q)||v.l.some(x=>x.n.toLowerCase().includes(q))).map(v=>`<div class="r"><strong>${v.n}</strong>${v.l.map(x=>`<button class="act" data-id="${esc(x.id)}" title="${esc(x.t+' '+x.n)}" style="left:${pos(x.s)};width:calc(${x.e-x.s} * var(--m));${q&&!v.n.includes(q)&&!x.n.toLowerCase().includes(q)?'opacity:.25':''}">${esc(x.n)}<small>${x.t}</small></button>`).join('')}</div>`).join('')+'<div id="line"></div>';paint()}
+$('#q').oninput=table;
+$('#ttin').onclick=e=>{const b=e.target.closest('.act');if(b)toggle(b.dataset.id)};
+const toNow=()=>{$('#tt').scrollLeft=Math.max(0,(now()-S-20)*3.4)};$('#tonow').onclick=toNow;
+function toggle(id){picks.has(id)?picks.delete(id):picks.add(id);save('picks',[...picks]);paint()}
+// ---- 我想看 ----
+const base=n=>n.replace(/ 合體| ONEW/g,'');
+const list=()=>A.filter(x=>picks.has(x.id)).sort((a,b)=>a.s-b.s||a.e-b.e);
+function mine(t){const l=list();$('#mhead').textContent=l.length?`今晚想看 ${l.length} 組`:'還沒選，去節目表點幾組';
+ $('#plan').innerHTML=l.map(x=>{const c=l.filter(y=>y!=x&&y.s<x.e&&x.s<y.e),o=c.length?A.filter(y=>y.v!=x.v&&base(y.n)==base(x.n)&&!picks.has(y.id)):[];
+ return`<li class="${x.s<=t&&t<x.e?'now':''}"><time>${x.t}</time><div><b>${esc(x.n)}</b><br><span class="soft">${x.v.n}</span></div><button data-del="${esc(x.id)}">移除</button>${c.length?`<div class="clash">和 ${c.map(y=>esc(y.n)+'（'+y.v.n+'）').join('、')} 時段重疊 ${o.map(y=>`<button data-swap="${esc(x.id)}" data-to="${esc(y.id)}">改看${y.v.n} ${y.t}</button>`).join(' ')}</div>`:''}</li>`}).join('')}
+$('#plan').onclick=e=>{const d=e.target.dataset;if(d.del)toggle(d.del);if(d.swap){picks.delete(d.swap);toggle(d.to)}};
+$('#reset').onclick=()=>{picks=new Set(RED);save('picks',RED);paint()};$('#clear').onclick=()=>{picks.clear();save('picks',[]);paint()};
+// ---- 轉播資訊 ----
+$('#tv').innerHTML=V.map(v=>`<tr><td>${v.n}</td><td>${hm(v.l[0].s)} 至 ${hm(v.e)}</td><td><a href="${v.ids[0]?'https://www.youtube.com/watch?v='+v.ids[0]:watch(v)}" target="_blank" rel="noopener">${v.src}</a>${v.ids[1]?`，<a href="https://www.youtube.com/watch?v=${v.ids[1]}" target="_blank" rel="noopener">備援</a>`:''}</td><td>${v.tv}</td></tr>`).join('');
+// ---- 更新 ----
+let sig='';
+function paint(){const t=now();
+ for(const v of V){const e=tile(v.k),c=cur(v,t),n=nxt(v,t);e.querySelector('.now').innerHTML=c?`<b>${esc(c.n)}</b>`:t>=v.e?'已結束':t<v.l[0].s?v.l[0].t+' 開始':'';e.querySelector('.nx').textContent=n?`下一組 ${n.t} ${n.n}`:'';}
+ $$('.act').forEach(b=>{const x=A.find(y=>y.id==b.dataset.id);b.classList.toggle('on',picks.has(x.id));b.setAttribute('aria-pressed',picks.has(x.id));b.classList.toggle('past',x.e<=t)});
+ const ln=$('#line');if(ln){ln.hidden=t<S||t>1510;ln.style.left=pos(t)}
+ mine(t);const l=list(),c=l.filter(x=>x.s<=t&&t<x.e).pop(),n=l.find(x=>x.s>t);
+ $('#next').innerHTML=(c?`<b>正在演出：${esc(c.n)}</b>（${c.v.n}） `:'')+(n?`下一組想看：<b>${n.t} ${esc(n.n)}</b>（${n.v.n}）`:c?'':'「我想看」沒有接下來的演出');
+ if(auto&&c&&c.id!=lastAuto){lastAuto=c.id;if(vid(c.v)){big=c.v.k;sound(c.v.k)}}
+ $('#tl').textContent=hm(t);if(sim==null)$('#t').value=Math.min(1500,Math.max(1050,t))}
+let prev=real();
+function tick(){const s=Math.floor((T0+864e5-Date.now())/1e3);$('#clock').textContent='台灣時間 '+new Date().toLocaleTimeString('zh-TW',{timeZone:'Asia/Taipei',hour12:false});
+ $('#count').textContent=s>0?`倒數 ${pad(Math.floor(s/3600))}:${pad(Math.floor(s/60)%60)}:${pad(s%60)}`:'新年快樂 2027';
+ const r=real();for(const v of V)if(CAN&&on[v.k]&&prev<v.l[0].s&&r>=v.l[0].s&&loud!=v.k)play(v);prev=r;
+ const g=Math.floor(now());if(g!=sig){sig=g;paint()}}
+$('#t').oninput=e=>{sim=+e.target.value;paint()};$('#live').onclick=()=>{sim=null;paint()};
+function tab(k){if(!['wall','table','mine','info'].includes(k))k='wall';for(const s of['wall','table','mine','info'])$('#'+s).hidden=s!=k;$$('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab==k));if(k=='table')toNow()}
+$('nav').onclick=e=>{const k=e.target.dataset.tab;if(k){tab(k);save('tab',k)}};
+table();marks();tab(load('tab','wall'));tick();setInterval(tick,1000);
+}
+</script>
+</body>
+</html>
